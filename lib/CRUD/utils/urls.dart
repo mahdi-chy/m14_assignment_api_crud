@@ -4,4 +4,5 @@ class Urls {
   static String createProduct = "$baseUrl/CreateProduct";
 
   static String deleteProduct(String id) => "$baseUrl/DeleteProduct/$id";
+  static String editProduct(String id) => "$baseUrl/UpdateProduct/$id";
 }

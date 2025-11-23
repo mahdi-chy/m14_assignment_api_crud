@@ -24,17 +24,29 @@ class _CrudState extends State<Crud> {
     if (mounted) setState(() {});
   }
 
-  productDialog() {
+  productDialog(String dialogName, [int? editIndex]) {
     TextEditingController productNameController = TextEditingController();
+    int? productCode;
+    String? productId;
     TextEditingController imgController = TextEditingController();
     TextEditingController qtyController = TextEditingController();
     TextEditingController unitPriceController = TextEditingController();
     TextEditingController totalPriceController = TextEditingController();
+    if (dialogName == "Edit Product") {
+      final editData = productController.products[editIndex!];
+      productNameController.text = editData.productName.toString();
+      productCode = editData.productCode;
+      productId = editData.sId;
+      imgController.text = editData.img.toString();
+      qtyController.text = editData.qty.toString();
+      unitPriceController.text = editData.unitPrice.toString();
+      totalPriceController.text = editData.totalPrice.toString();
+    }
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text("Add Product"),
+        title: Text(dialogName),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -74,15 +86,29 @@ class _CrudState extends State<Crud> {
                 ),
                 TextButton(
                   onPressed: () async {
-                    productController.createProduct(
-                      Data(
-                        productName: productNameController.text,
-                        img: imgController.text,
-                        qty: int.parse(qtyController.text),
-                        unitPrice: int.parse(unitPriceController.text),
-                        totalPrice: int.parse(totalPriceController.text),
-                      ),
-                    );
+                    if (dialogName == "Edit Product") {
+                      await productController.editProduct(
+                        Data(
+                          sId: productId,
+                          productName: productNameController.text,
+                          productCode: productCode,
+                          img: imgController.text,
+                          qty: int.parse(qtyController.text),
+                          unitPrice: int.parse(unitPriceController.text),
+                          totalPrice: int.parse(totalPriceController.text),
+                        ),
+                      );
+                    } else {
+                      await productController.createProduct(
+                        Data(
+                          productName: productNameController.text,
+                          img: imgController.text,
+                          qty: int.parse(qtyController.text),
+                          unitPrice: int.parse(unitPriceController.text),
+                          totalPrice: int.parse(totalPriceController.text),
+                        ),
+                      );
+                    }
                     await fetchData();
                     Navigator.pop(context);
                   },
@@ -149,7 +175,8 @@ class _CrudState extends State<Crud> {
                         children: [
                           IconButton(
                             onPressed: () {
-                              productDialog();
+                              productDialog("Edit Product", index);
+                              setState(() {});
                             },
                             icon: Icon(Icons.edit),
                             color: Colors.green,
@@ -193,7 +220,7 @@ class _CrudState extends State<Crud> {
             ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          productDialog();
+          productDialog("Add Product");
         },
         child: Icon(Icons.add),
       ),

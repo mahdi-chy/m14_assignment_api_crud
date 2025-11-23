@@ -47,4 +47,24 @@ class ProductController {
       return false;
     }
   }
+
+  Future<bool> editProduct(Data data) async {
+    final response = await http.post(
+      Uri.parse(Urls.editProduct(data.sId!)),
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({
+        "ProductName": data.productName,
+        "ProductCode": data.productCode,
+        "Img": data.img,
+        "Qty": data.qty,
+        "UnitPrice": data.unitPrice,
+        "TotalPrice": data.totalPrice,
+      }),
+    );
+    if (response.statusCode == 200) {
+      return true;
+    } else {
+      return false;
+    }
+  }
 }
